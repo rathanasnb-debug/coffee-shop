@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  emailOrPhone String   @unique
+  passwordHash String
+  role         String   @default("customer") // customer | barista | admin
+  points       Int      @default(50)
+  address      String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  category    String // Hot Coffee | Cold Drinks | Pastries & Cakes | Take-Home Beans
+  price       Float
+  description String   @default("")
+  image       String   @default("")
+  options     String   @default("") // comma list of option groups, e.g. "size,milk,sweetness,ice,toppings"
+  coffee      Boolean  @default(true) // drink uses espresso beans (for stock deduction)
+  soldOut     Boolean  @default(false)
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model PromoCode {
+  code      String    @id
+  discount  Int // percentage, e.g. 20
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model InventoryItem {
+  id        String   @id @default(cuid())
+  sku       String   @unique // stable key used by auto-deduction rules
+  name      String
+  qty       Float
+  unit      String
+  threshold Float
+  updatedAt DateTime @updatedAt
+}
+
+model Expense {
+  id        String   @id @default(cuid())
+  label     String
+  category  String // ingredients | rent | salary | utilities | delivery | marketing | other
+  amount    Float
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  customerId       String
+  customer         User      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerName     String
+  type             String // pickup | delivery
+  pickupNote       String    @default("")
+  deliveryLocation String    @default("")
+  itemsJson        String // JSON array of priced line items
+  subtotal         Float
+  deliveryFee      Float     @default(0)
+  discount         Float     @default(0)
+  promoCode        String?
+  pointsRedeemed   Int       @default(0)
+  pointsEarned     Int       @default(0)
+  total            Float
+  paymentMethod    String    @default("KHQR")
+  paymentStatus    String    @default("PENDING") // PENDING | PAID | EXPIRED | CANCELLED
+  khqrString       String?
+  khqrMd5          String?   @unique
+  khqrExpiresAt    DateTime?
+  paidAt           DateTime?
+  status           String    @default("pending") // pending | making | ready | completed
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([customerId])
+  @@index([paymentStatus, status])
+}
