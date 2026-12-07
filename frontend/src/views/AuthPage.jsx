@@ -104,7 +104,6 @@ export default function AuthPage() {
                         </button>
                       ))}
                     </div>
-                    <p className="text-[11px] text-espresso-500 text-center">{t('demoPasswordNote')}</p>
                   </div>
                 )}
               </>
