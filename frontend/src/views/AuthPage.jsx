@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ChefHat, Gift, LineChart, LoaderCircle, LogIn, ShieldCheck, Smartphone, UserPlus, Zap } from 'lucide-react';
+import { ArrowLeft, ChefHat, Gift, LineChart, LoaderCircle, LogIn, Smartphone, UserPlus, Zap } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import { cx, formData } from '../lib/format.js';
 import { LangToggle, Logo } from '../components/ui.jsx';
 
 export default function AuthPage() {
-  const { t, config, signIn, toast, lang } = useApp();
+  const { t, signIn, toast, lang } = useApp();
   const [tab, setTab] = useState('signin');
   const [busy, setBusy] = useState(false);
   const [emailOrPhone, setEmailOrPhone] = useState('');
@@ -43,17 +43,8 @@ export default function AuthPage() {
     );
   };
 
-  const selectRole = role => {
-    if (role === 'customer') {
-      setTab('signup');
-      return;
-    }
-    setEmailOrPhone(role === 'barista' ? 'barista@roast.co' : 'admin@roast.co');
-    passwordInput.current?.focus();
-  };
-
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2">
       {/* Brand panel */}
       <div className="auth-hero hidden lg:flex relative bg-espresso-950 text-white p-12 flex-col justify-between overflow-hidden">
         <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=70" alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" onError={e => e.currentTarget.remove()} />
@@ -83,13 +74,13 @@ export default function AuthPage() {
       </div>
 
       {/* Form panel */}
-      <div className="flex flex-col">
-        <div className="flex items-center justify-between p-5">
+      <div className="min-h-screen min-w-0 flex flex-col">
+        <div className="flex items-center justify-between p-4 sm:p-5">
           <div className="lg:hidden"><Logo /></div>
           <div className="ml-auto"><LangToggle /></div>
         </div>
-        <div className="flex-1 flex items-center justify-center px-5 pb-10">
-          <div className="w-full max-w-md space-y-6 animate-fade-in">
+        <div className="flex-1 flex items-center justify-center px-4 py-5 sm:px-5 sm:pb-10">
+          <div className="w-full max-w-md min-w-0 space-y-6 animate-fade-in">
             <div className="grid grid-cols-2 bg-espresso-100 rounded-2xl p-1 text-xs font-extrabold" role="tablist">
               {[['signin', t('signIn')], ['signup', t('signUp')]].map(([id, label]) => (
                 <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
@@ -110,22 +101,6 @@ export default function AuthPage() {
                     {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}{t('signInBtn')}
                   </button>
                 </form>
-                {config.demoMode && (
-                  <div className="space-y-2.5 pt-2">
-                    <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-espresso-500">
-                      <span className="h-px flex-1 bg-espresso-200" />{t('quickDemo')}<span className="h-px flex-1 bg-espresso-200" />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[['customer', Smartphone, t('roleCustomer')], ['barista', ChefHat, t('roleBarista')], ['admin', ShieldCheck, t('roleAdmin')]].map(([role, Icon, label]) => (
-                        <button key={role} type="button" disabled={busy} onClick={() => selectRole(role)}
-                          className="auth-role-card p-3 rounded-2xl border border-espresso-200 bg-white hover:border-caramel-500 hover:bg-amber-50 transition text-center space-y-1.5 disabled:opacity-50">
-                          <Icon className="w-5 h-5 mx-auto text-caramel-600" />
-                          <div className="text-[11px] font-extrabold text-espresso-900">{label}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </>
             ) : (
               <>
@@ -159,7 +134,7 @@ function AuthField({ label, type = 'text', inputRef, ...props }) {
   return (
     <label className="block space-y-1.5">
       <span className="text-[11px] font-bold uppercase tracking-wider text-espresso-700">{label}</span>
-      <input ref={inputRef} type={type} required {...props} className="w-full px-4 py-3 rounded-2xl bg-white border border-espresso-200 text-sm focus:outline-none focus:border-caramel-500 focus:ring-2 focus:ring-caramel-500/20" />
+      <input ref={inputRef} type={type} required {...props} className="w-full px-4 py-3 rounded-2xl bg-white border border-espresso-200 text-base sm:text-sm focus:outline-none focus:border-caramel-500 focus:ring-2 focus:ring-caramel-500/20" />
     </label>
   );
 }
