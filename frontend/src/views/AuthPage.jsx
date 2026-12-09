@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ChefHat, Gift, LineChart, LogIn, ShieldCheck, Smartphone, UserPlus, Zap } from 'lucide-react';
+import { ArrowLeft, ChefHat, Gift, LineChart, LoaderCircle, LogIn, ShieldCheck, Smartphone, UserPlus, Zap } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import { cx, formData } from '../lib/format.js';
@@ -37,7 +37,7 @@ export default function AuthPage() {
         passwordInput.current?.focus();
         toast(lang === 'kh'
           ? 'គណនីនេះមានរួចហើយ។ សូមចូលគណនី។'
-          : 'This account already exists. Please sign in.');
+          : 'This account already exists. Please sign in instead.');
         return true;
       })
     );
@@ -73,7 +73,7 @@ export default function AuthPage() {
           </div>
         </div>
         <div className="relative flex items-center justify-between gap-4">
-          <button type="button" onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/')}
+          <button type="button" onClick={() => window.location.assign('/shop')}
             className="auth-back-button inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 text-xs font-extrabold text-white hover:bg-caramel-500 hover:border-caramel-500 transition">
             <ArrowLeft className="w-4 h-4" />
             {t('backToWebsite')}
@@ -106,8 +106,8 @@ export default function AuthPage() {
                 <form onSubmit={submit('/auth/login')} className="space-y-3">
                   <AuthField name="emailOrPhone" label={t('emailOrPhone')} autoComplete="username" value={emailOrPhone} onChange={e => setEmailOrPhone(e.target.value)} />
                   <AuthField name="password" label={t('password')} type="password" autoComplete="current-password" inputRef={passwordInput} />
-                  <button type="submit" disabled={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-espresso-950 hover:bg-espresso-800 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
-                    <LogIn className="w-4 h-4" />{t('signInBtn')}
+                  <button type="submit" disabled={busy} aria-busy={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-espresso-950 hover:bg-espresso-800 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
+                    {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}{t('signInBtn')}
                   </button>
                 </form>
                 {config.demoMode && (
@@ -142,8 +142,8 @@ export default function AuthPage() {
                     {/* Static translation text containing <strong>; not user input. */}
                     <span dangerouslySetInnerHTML={{ __html: t('signUpNote') }} />
                   </div>
-                  <button type="submit" disabled={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-caramel-500 hover:bg-caramel-600 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
-                    <UserPlus className="w-4 h-4" />{t('signUpBtn')}
+                  <button type="submit" disabled={busy} aria-busy={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-caramel-500 hover:bg-caramel-600 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
+                    {busy ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}{t('signUpBtn')}
                   </button>
                 </form>
               </>

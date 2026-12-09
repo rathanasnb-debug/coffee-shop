@@ -1,6 +1,7 @@
 import { useApp } from './context/AppContext.jsx';
 import AuthPage from './views/AuthPage.jsx';
 import CustomerApp from './views/customer/CustomerApp.jsx';
+import PublicStorefront from './views/customer/PublicStorefront.jsx';
 import BaristaApp from './views/BaristaApp.jsx';
 import AdminApp from './views/admin/AdminApp.jsx';
 
@@ -24,6 +25,7 @@ export default function App() {
   if (booting) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-espresso-500">Loading Coffee Shop…</div>;
   }
+  if (window.location.pathname === '/shop') return <PublicStorefront />;
   if (!user) return <AuthPage />;
   // key: remount the whole portal when a different account signs in.
   if (user.role === 'barista') return <BaristaApp key={user.id} />;
