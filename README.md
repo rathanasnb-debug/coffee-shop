@@ -43,6 +43,10 @@ npm run build             # production build into frontend/dist, served by the b
 - **After `npm run build`**, open **http://localhost:4000**. The backend serves `frontend/dist`, so only the backend needs to run. Rebuild after changing frontend code.
 - To host the frontend somewhere else, build with `VITE_API_ORIGIN=https://your-api.example.com npm run build`.
 
+### Install on a phone
+
+The customer storefront is an installable Progressive Web App. Deploy it over HTTPS, open the site on the phone, then choose **Install app** in Chrome/Android or **Share → Add to Home Screen** in Safari/iPhone. The installed app opens at `/shop`; sign in to place orders or access an account.
+
 ### Demo accounts
 
 New customers can create a free account from the **Sign Up** tab. Existing seeded demo accounts can sign in with password `123456`:
