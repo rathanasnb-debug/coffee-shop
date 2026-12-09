@@ -62,7 +62,7 @@ export function HeroAndRewards() {
 
   return (
     <section className="grid md:grid-cols-3 gap-4">
-      <div className="md:col-span-2 relative overflow-hidden rounded-3xl bg-espresso-950 text-white p-6 sm:p-7">
+      <div className="hero-3d md:col-span-2 relative overflow-hidden rounded-3xl bg-espresso-950 text-white p-6 sm:p-7">
         <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1200&q=60" alt="" className="absolute inset-0 w-full h-full object-cover opacity-20" onError={e => e.currentTarget.remove()} />
         <div className="relative space-y-3">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-caramel-500/25 text-caramel-400 px-3 py-1 rounded-full">
@@ -76,7 +76,7 @@ export function HeroAndRewards() {
           </p>
         </div>
       </div>
-      <div className="rounded-3xl bg-white border border-espresso-200 p-5 flex flex-col justify-between gap-4">
+      <div className="rewards-3d rounded-3xl bg-white border border-espresso-200 p-5 flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-extrabold uppercase tracking-wider text-espresso-600">{t('memberRewards')}</span>
           <span className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><Award className="w-4 h-4" /></span>
@@ -146,15 +146,28 @@ export function MenuGrid() {
     );
   }
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+    <div className="perspective-grid grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
       {list.map(p => (
-        <article key={p.id} className={cx('group bg-white rounded-3xl border border-espresso-200 overflow-hidden flex flex-col transition', p.soldOut ? 'opacity-70' : 'hover:shadow-md hover:-translate-y-0.5')}>
-          <div className="relative">
+        <article key={p.id}
+          onPointerMove={e => {
+            if (p.soldOut) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width - 0.5;
+            const py = (e.clientY - rect.top) / rect.height - 0.5;
+            e.currentTarget.style.setProperty('--card-rx', `${(-py * 8).toFixed(2)}deg`);
+            e.currentTarget.style.setProperty('--card-ry', `${(px * 9).toFixed(2)}deg`);
+          }}
+          onPointerLeave={e => {
+            e.currentTarget.style.setProperty('--card-rx', '0deg');
+            e.currentTarget.style.setProperty('--card-ry', '0deg');
+          }}
+          className={cx('menu-card group bg-white rounded-3xl border border-espresso-200 overflow-hidden flex flex-col', p.soldOut ? 'opacity-70' : '')}>
+          <div className="product-visual relative overflow-hidden">
             <ProductImage product={p} className="h-32 sm:h-40 w-full" />
             {p.featured && <span className="absolute top-2.5 left-2.5 text-[10px] font-extrabold uppercase bg-white/95 text-caramel-600 px-2 py-0.5 rounded-full flex items-center gap-1"><Flame className="w-3 h-3" />{t('popular')}</span>}
             {p.soldOut && <span className="absolute inset-0 bg-espresso-950/45 flex items-center justify-center"><span className="text-[11px] font-extrabold uppercase bg-white text-rose-600 px-3 py-1 rounded-full">{t('soldOutBtn')}</span></span>}
           </div>
-          <div className="p-3 sm:p-4 flex-1 flex flex-col gap-2">
+          <div className="menu-card-copy p-3 sm:p-4 flex-1 flex flex-col gap-2">
             <div className="flex-1">
               <div className="text-[10px] font-bold uppercase tracking-wider text-espresso-400">{tCat(p.category)}</div>
               <h3 className="font-bold text-sm text-espresso-950 leading-snug mt-0.5">{p.name}</h3>

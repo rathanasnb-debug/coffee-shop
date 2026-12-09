@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, BellRing, CheckCheck, Clock, Coffee, Flame, Inb
 import { useApp, useLive } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import { cx, minutesAgo, money, timeOf } from '../lib/format.js';
-import { CloseButton, LangToggle, LiveDot, Logo, TypeBadge } from '../components/ui.jsx';
+import { CloseButton, LangToggle, LiveDot, Logo, ProductImage, TypeBadge } from '../components/ui.jsx';
 
 const COLUMNS = [
   { key: 'pending', title: 'kdsCol1', next: 'making', btn: 'startMaking', icon: Inbox, head: 'bg-sky-50 text-sky-900 border-sky-200', btnCls: 'bg-sky-600 hover:bg-sky-700' },
@@ -129,7 +129,7 @@ export default function BaristaApp() {
       <main className="max-w-[1500px] mx-auto p-4 sm:p-6 space-y-5">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {stats.map(([label, n, Icon, cls]) => (
-            <div key={label} className="bg-white rounded-2xl border border-espresso-200 p-4 flex items-center gap-3">
+            <div key={label} className="staff-stat-card bg-white rounded-2xl border border-espresso-200 p-4 flex items-center gap-3">
               <span className={cx('w-10 h-10 rounded-xl flex items-center justify-center', cls)}><Icon className="w-5 h-5" /></span>
               <div><div className="text-2xl font-extrabold leading-none">{n}</div><div className="text-[11px] font-bold text-espresso-500 mt-1">{label}</div></div>
             </div>
@@ -148,7 +148,8 @@ export default function BaristaApp() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
               {menu.map(p => (
                 <button key={p.id} type="button" onClick={() => toggleSoldOut(p)}
-                  className={cx('flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition', p.soldOut ? 'border-rose-200 bg-rose-50' : 'border-espresso-200 hover:border-caramel-500')}>
+                  className={cx('staff-menu-button flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition', p.soldOut ? 'border-rose-200 bg-rose-50' : 'border-espresso-200 hover:border-caramel-500')}>
+                  <ProductImage product={p} className="staff-product-image w-10 h-10 rounded-lg shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-xs font-bold truncate">{p.name}</span>
                     <span className="block text-[10px] text-espresso-500">{tCat(p.category)}</span>
@@ -166,7 +167,7 @@ export default function BaristaApp() {
             const list = orders.filter(o => o.status === col.key).sort((a, b) => new Date(a.paidAt || a.createdAt) - new Date(b.paidAt || b.createdAt));
             const Icon = col.icon;
             return (
-              <section key={col.key} className="bg-white rounded-3xl border border-espresso-200 overflow-hidden">
+              <section key={col.key} className="staff-board-column bg-white rounded-3xl border border-espresso-200 overflow-hidden">
                 <div className={cx('flex items-center justify-between px-4 py-3 border-b', col.head)}>
                   <h2 className="font-extrabold text-xs uppercase tracking-wider flex items-center gap-2"><Icon className="w-4 h-4" />{t(col.title)}</h2>
                   <span className="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-full">{list.length}</span>
@@ -191,7 +192,7 @@ function OrderCard({ order: o, col, fresh, busy, onAdvance }) {
   const late = col.key !== 'ready' && mins >= 10;
   const isPickup = o.type === 'pickup';
   return (
-    <article className={cx('rounded-2xl border bg-espresso-50 p-4 space-y-3', late ? 'border-rose-300' : 'border-espresso-200', fresh && 'new-order')}>
+    <article className={cx('order-card-3d rounded-2xl border bg-espresso-50 p-4 space-y-3', late ? 'border-rose-300' : 'border-espresso-200', fresh && 'new-order')}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono font-extrabold text-sm bg-espresso-950 text-caramel-400 px-2.5 py-0.5 rounded-lg">{o.code}</span>
         <TypeBadge type={o.type} />
@@ -214,7 +215,7 @@ function OrderCard({ order: o, col, fresh, busy, onAdvance }) {
       {isPickup && o.pickupNote && <div className="text-[11px] text-amber-900 bg-amber-50 rounded-lg px-2.5 py-1.5 flex gap-1.5"><Store className="w-3.5 h-3.5 shrink-0" />{o.pickupNote}</div>}
       <div className="flex items-center justify-between gap-2 pt-1">
         <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1"><BadgeCheck className="w-3.5 h-3.5" />KHQR {money(o.total)}</span>
-        <button type="button" disabled={busy} onClick={onAdvance} className={cx('px-3.5 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60', col.btnCls)}>
+        <button type="button" disabled={busy} onClick={onAdvance} className={cx('admin-action px-3.5 py-2 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-60', col.btnCls)}>
           {t(col.btn)}<ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

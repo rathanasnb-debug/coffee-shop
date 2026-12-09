@@ -44,7 +44,7 @@ function parseTlvFields(payload) {
   return fields;
 }
 
-function buildFromTemplate({ template, amount, billNumber, expiresAt }) {
+function buildFromTemplate({ template, amount, billNumber, expiresAt, staticTemplate }) {
   const source = String(template).trim();
   const crcPosition = source.length - 8;
   if (crcPosition < 0 || source.slice(crcPosition, crcPosition + 4) !== '6304' ||
@@ -63,6 +63,11 @@ function buildFromTemplate({ template, amount, billNumber, expiresAt }) {
     throw new Error('Configured KHQR template uses an unsupported currency.');
   }
 
+  if (staticTemplate) {
+    const md5 = crypto.createHash('md5').update(source + clean(billNumber, 25)).digest('hex');
+    return { qrString: source, md5 };
+  }
+
   fields.set('01', '12');
   fields.set('54', currencyCode === '116' ? String(Math.round(amount)) : Number(amount).toFixed(2));
   const references = fields.has('62') ? parseTlvFields(fields.get('62')) : new Map();
@@ -77,8 +82,8 @@ function buildFromTemplate({ template, amount, billNumber, expiresAt }) {
   return { qrString, md5 };
 }
 
-export function buildKhqr({ accountId, merchantName, city = 'Phnom Penh', amount, currency = 'USD', billNumber, expiresAt, template }) {
-  if (template) return buildFromTemplate({ template, amount, billNumber, expiresAt });
+export function buildKhqr({ accountId, merchantName, city = 'Phnom Penh', amount, currency = 'USD', billNumber, expiresAt, template, staticTemplate = false }) {
+  if (template) return buildFromTemplate({ template, amount, billNumber, expiresAt, staticTemplate });
 
   const now = Date.now();
   const body =

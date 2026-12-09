@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { LogOut, Receipt, Search, ShoppingBag, Star } from 'lucide-react';
+import { LogOut, Search, ShoppingBag, Star, UserRound } from 'lucide-react';
 import { useApp, useLive } from '../../context/AppContext.jsx';
 import { api } from '../../lib/api.js';
 import { money } from '../../lib/format.js';
@@ -10,6 +10,7 @@ import CartPanel from './CartPanel.jsx';
 import ProductModal from './ProductModal.jsx';
 import KhqrModal from './KhqrModal.jsx';
 import OrdersModal from './OrdersModal.jsx';
+import Modal from '../../components/Modal.jsx';
 
 const CustomerCtx = createContext(null);
 export const useCustomer = () => useContext(CustomerCtx);
@@ -219,6 +220,7 @@ function useCustomerStore() {
 export default function CustomerApp() {
   const store = useCustomerStore();
   const { t, user, signOut } = useApp();
+  const [accountOpen, setAccountOpen] = useState(false);
   const product = store.menu.find(p => p.id === store.productId);
 
   return (
@@ -232,11 +234,15 @@ export default function CustomerApp() {
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden sm:inline-flex"><LiveDot /></span>
             <LangToggle />
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+            <span className="header-action inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
               <Star className="w-3 h-3" />{user.points} {t('pts')}
             </span>
-            <button type="button" onClick={() => store.setOrdersOpen(true)} className="inline-flex items-center gap-1.5 text-xs font-bold text-espresso-800 hover:text-caramel-600 p-2 sm:px-2 sm:py-1.5 rounded-lg hover:bg-espresso-50" aria-label={t('myOrders')}>
-              <Receipt className="w-4 h-4" /><span className="hidden sm:inline">{t('myOrders')}</span>
+            <button type="button" onClick={() => setAccountOpen(true)} className="inline-flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-espresso-50" aria-label={t('accountTitle')}>
+              <span className="w-8 h-8 rounded-full bg-espresso-950 text-white flex items-center justify-center font-extrabold text-xs">{user.name.slice(0, 1).toUpperCase()}</span>
+              <span className="hidden lg:block text-left max-w-28">
+                <span className="block text-xs font-extrabold text-espresso-950 truncate">{user.name}</span>
+                <span className="block text-[10px] text-espresso-500 truncate">{user.emailOrPhone}</span>
+              </span>
             </button>
             <button type="button" onClick={() => signOut()} className="p-2 rounded-lg text-espresso-600 hover:text-rose-600 hover:bg-rose-50" title={t('signOut')} aria-label={t('signOut')}>
               <LogOut className="w-4 h-4" />
@@ -285,6 +291,32 @@ export default function CustomerApp() {
       {product && !product.soldOut && <ProductModal product={product} onClose={() => store.setProductId(null)} />}
       {store.payment && <KhqrModal />}
       {store.ordersOpen && <OrdersModal />}
+      {accountOpen && (
+        <Modal onClose={() => setAccountOpen(false)}>
+          <div className="p-5 space-y-5">
+            <div className="flex items-center gap-3">
+              <span className="w-12 h-12 rounded-2xl bg-espresso-950 text-white flex items-center justify-center">
+                <UserRound className="w-6 h-6" />
+              </span>
+              <div>
+                <div className="font-serif text-xl font-extrabold text-espresso-950">{t('accountTitle')}</div>
+                <div className="text-xs text-espresso-500">{t('accountSub')}</div>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-espresso-200 divide-y divide-espresso-100">
+              <div className="p-4"><div className="text-[10px] uppercase font-extrabold text-espresso-500">{t('fullName')}</div><div className="text-sm font-bold text-espresso-950 mt-1">{user.name}</div></div>
+              <div className="p-4"><div className="text-[10px] uppercase font-extrabold text-espresso-500">{t('emailOrPhone')}</div><div className="text-sm font-bold text-espresso-950 mt-1 break-all">{user.emailOrPhone}</div></div>
+              <div className="grid grid-cols-2 divide-x divide-espresso-100">
+                <div className="p-4"><div className="text-[10px] uppercase font-extrabold text-espresso-500">{t('points')}</div><div className="text-lg font-extrabold text-caramel-700 mt-1">{user.points}</div></div>
+                <div className="p-4"><div className="text-[10px] uppercase font-extrabold text-espresso-500">{t('ordersLabel')}</div><div className="text-lg font-extrabold text-espresso-950 mt-1">{store.orders.length}</div></div>
+              </div>
+            </div>
+            <button type="button" onClick={() => { setAccountOpen(false); store.setOrdersOpen(true); }} className="w-full py-3 rounded-2xl bg-espresso-950 text-white text-sm font-extrabold">
+              {t('myOrders')}
+            </button>
+          </div>
+        </Modal>
+      )}
     </CustomerCtx.Provider>
   );
 }

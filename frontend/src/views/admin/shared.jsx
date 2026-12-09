@@ -15,12 +15,12 @@ export function PageHead({ title, sub, children }) {
 }
 
 export function Card({ className = '', children }) {
-  return <div className={cx('bg-white rounded-3xl border border-espresso-200 p-5', className)}>{children}</div>;
+  return <div className={cx('admin-card bg-white rounded-3xl border border-espresso-200 p-5', className)}>{children}</div>;
 }
 
 export function PrimaryButton({ icon: Icon, children, ...props }) {
   return (
-    <button type="button" {...props} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-espresso-950 hover:bg-espresso-800 text-white text-xs font-extrabold">
+    <button type="button" {...props} className="admin-action inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-espresso-950 hover:bg-espresso-800 text-white text-xs font-extrabold">
       {Icon && <Icon className="w-4 h-4" />}{children}
     </button>
   );
@@ -28,7 +28,7 @@ export function PrimaryButton({ icon: Icon, children, ...props }) {
 
 export function GhostButton({ icon: Icon, children, ...props }) {
   return (
-    <button type="button" {...props} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-50 text-xs font-bold">
+    <button type="button" {...props} className="admin-action inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-espresso-200 bg-white hover:bg-espresso-50 text-xs font-bold">
       {Icon && <Icon className="w-3.5 h-3.5" />}{children}
     </button>
   );

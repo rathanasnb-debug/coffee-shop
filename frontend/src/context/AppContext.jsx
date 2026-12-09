@@ -29,9 +29,12 @@ export function AppProvider({ children }) {
 
   // ------------------------------------------------------------------ toasts
   const toast = useCallback((msg, isError = false) => {
-    const id = Math.random().toString(36).slice(2);
-    setToasts(list => [...list, { id, msg, isError }]);
-    setTimeout(() => setToasts(list => list.filter(x => x.id !== id)), 3800);
+    setToasts(list => {
+      if (list.some(x => x.msg === msg && x.isError === isError)) return list;
+      const id = Math.random().toString(36).slice(2);
+      setTimeout(() => setToasts(current => current.filter(x => x.id !== id)), 3800);
+      return [...list, { id, msg, isError }];
+    });
   }, []);
 
   /** Promise-based confirm dialog: `if (await confirm('Delete?')) …` */

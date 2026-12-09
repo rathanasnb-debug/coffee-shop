@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChefHat, Gift, LineChart, LogIn, ShieldCheck, Smartphone, UserPlus, Zap } from 'lucide-react';
+import { ArrowLeft, ChefHat, Gift, LineChart, LogIn, ShieldCheck, Smartphone, UserPlus, Zap } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import { cx, formData } from '../lib/format.js';
@@ -12,7 +12,7 @@ export default function AuthPage() {
   const [emailOrPhone, setEmailOrPhone] = useState('');
   const passwordInput = useRef(null);
 
-  const run = async request => {
+  const run = async (request, onError) => {
     if (busy) return;
     setBusy(true);
     try {
@@ -21,13 +21,26 @@ export default function AuthPage() {
       toast(`${lang === 'kh' ? 'បានចូលជា' : 'Signed in as'} ${data.user.name}`);
     } catch (err) {
       setBusy(false);
-      toast(err.message, true);
+      if (!onError || !onError(err)) toast(err.message, true);
     }
   };
 
   const submit = path => e => {
     e.preventDefault();
-    run(() => api(path, { method: 'POST', body: formData(e.currentTarget) }));
+    const fd = formData(e.currentTarget);
+    run(
+      () => api(path, { method: 'POST', body: fd }),
+      path === '/auth/register' && (err => {
+        if (err.status !== 409) return false;
+        setEmailOrPhone(fd.emailOrPhone || '');
+        setTab('signin');
+        passwordInput.current?.focus();
+        toast(lang === 'kh'
+          ? 'គណនីនេះមានរួចហើយ។ សូមចូលគណនី។'
+          : 'This account already exists. Please sign in.');
+        return true;
+      })
+    );
   };
 
   const selectRole = role => {
@@ -42,7 +55,7 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Brand panel */}
-      <div className="hidden lg:flex relative bg-espresso-950 text-white p-12 flex-col justify-between overflow-hidden">
+      <div className="auth-hero hidden lg:flex relative bg-espresso-950 text-white p-12 flex-col justify-between overflow-hidden">
         <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=70" alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" onError={e => e.currentTarget.remove()} />
         <div className="relative"><Logo dark /></div>
         <div className="relative space-y-4 max-w-md">
@@ -52,14 +65,21 @@ export default function AuthPage() {
           <h1 className="font-serif text-4xl font-extrabold leading-tight">{t('heroTitle')}</h1>
           <div className="grid grid-cols-3 gap-3 pt-4 text-xs">
             {[[Smartphone, t('roleCustomer')], [ChefHat, t('roleBarista')], [LineChart, t('roleAdmin')]].map(([Icon, label]) => (
-              <div key={label} className="rounded-2xl bg-white/10 border border-white/10 p-3 space-y-2">
+              <div key={label} className="auth-role-card rounded-2xl bg-white/10 border border-white/10 p-3 space-y-2">
                 <Icon className="w-5 h-5 text-caramel-400" />
                 <div className="font-bold">{label}</div>
               </div>
             ))}
           </div>
         </div>
-        <div className="relative text-[11px] text-espresso-300">Phnom Penh · KHQR · Bakong</div>
+        <div className="relative flex items-center justify-between gap-4">
+          <button type="button" onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/')}
+            className="auth-back-button inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/10 text-xs font-extrabold text-white hover:bg-caramel-500 hover:border-caramel-500 transition">
+            <ArrowLeft className="w-4 h-4" />
+            {t('backToWebsite')}
+          </button>
+          <div className="text-[11px] text-espresso-300">Phnom Penh · KHQR · Bakong</div>
+        </div>
       </div>
 
       {/* Form panel */}
@@ -86,7 +106,7 @@ export default function AuthPage() {
                 <form onSubmit={submit('/auth/login')} className="space-y-3">
                   <AuthField name="emailOrPhone" label={t('emailOrPhone')} autoComplete="username" value={emailOrPhone} onChange={e => setEmailOrPhone(e.target.value)} />
                   <AuthField name="password" label={t('password')} type="password" autoComplete="current-password" inputRef={passwordInput} />
-                  <button type="submit" disabled={busy} className="w-full py-3 rounded-2xl bg-espresso-950 hover:bg-espresso-800 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
+                  <button type="submit" disabled={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-espresso-950 hover:bg-espresso-800 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
                     <LogIn className="w-4 h-4" />{t('signInBtn')}
                   </button>
                 </form>
@@ -98,7 +118,7 @@ export default function AuthPage() {
                     <div className="grid grid-cols-3 gap-2">
                       {[['customer', Smartphone, t('roleCustomer')], ['barista', ChefHat, t('roleBarista')], ['admin', ShieldCheck, t('roleAdmin')]].map(([role, Icon, label]) => (
                         <button key={role} type="button" disabled={busy} onClick={() => selectRole(role)}
-                          className="p-3 rounded-2xl border border-espresso-200 bg-white hover:border-caramel-500 hover:bg-amber-50 transition text-center space-y-1.5 disabled:opacity-50">
+                          className="auth-role-card p-3 rounded-2xl border border-espresso-200 bg-white hover:border-caramel-500 hover:bg-amber-50 transition text-center space-y-1.5 disabled:opacity-50">
                           <Icon className="w-5 h-5 mx-auto text-caramel-600" />
                           <div className="text-[11px] font-extrabold text-espresso-900">{label}</div>
                         </button>
@@ -122,7 +142,7 @@ export default function AuthPage() {
                     {/* Static translation text containing <strong>; not user input. */}
                     <span dangerouslySetInnerHTML={{ __html: t('signUpNote') }} />
                   </div>
-                  <button type="submit" disabled={busy} className="w-full py-3 rounded-2xl bg-caramel-500 hover:bg-caramel-600 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
+                  <button type="submit" disabled={busy} className="auth-primary-button w-full py-3 rounded-2xl bg-caramel-500 hover:bg-caramel-600 disabled:opacity-50 text-white text-sm font-extrabold flex items-center justify-center gap-2">
                     <UserPlus className="w-4 h-4" />{t('signUpBtn')}
                   </button>
                 </form>

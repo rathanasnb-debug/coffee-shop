@@ -22,7 +22,7 @@ const NAV = [
 const RELOAD_ON = {
   overview: ['NEW_PAID_ORDER', 'ORDER_STATUS_CHANGED', 'STOCK_UPDATED'],
   menu: ['MENU_UPDATED'],
-  users: ['USER_UPDATED', 'NEW_PAID_ORDER'],
+  users: ['USER_UPDATED', 'NEW_USER', 'NEW_PAID_ORDER'],
   stock: ['STOCK_UPDATED'],
   blueprint: []
 };
@@ -45,6 +45,7 @@ export default function AdminApp() {
     if (msg.type === 'STOCK_UPDATED' && msg.payload?.lowStock?.length) {
       toast(`${t('lowStock')}: ${msg.payload.lowStock.map(i => i.name).join(', ')}`, true);
     }
+    if (msg.type === 'NEW_USER') toast(`New customer: ${msg.payload.name}`);
     if (msg.type === 'NEW_PAID_ORDER' && section === 'overview') toast(t('newOrderArrived', { code: msg.payload.code }));
     if (msg.type === 'DATA_RESET' || RELOAD_ON[section].includes(msg.type)) reload();
   });
@@ -78,7 +79,7 @@ export default function AdminApp() {
             const Icon = n.icon;
             return (
               <button key={n.id} type="button" onClick={() => setSection(n.id)} aria-current={section === n.id ? 'page' : undefined}
-                className={cx('shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition', section === n.id ? 'bg-caramel-500 text-white' : 'text-espresso-200 hover:bg-white/10 hover:text-white')}>
+                className={cx('admin-nav-button shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition', section === n.id ? 'bg-caramel-500 text-white' : 'text-espresso-200 hover:bg-white/10 hover:text-white')}>
                 <Icon className="w-4 h-4" /><span className="whitespace-nowrap">{t(n.key)}</span>
               </button>
             );

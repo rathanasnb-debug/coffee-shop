@@ -65,7 +65,7 @@ export default function Overview({ tick }) {
           [t('pointsOutstanding'), d.pointsOutstanding.toLocaleString()],
           [t('lowStockItems'), <span className={d.lowStock ? 'text-rose-600' : 'text-emerald-700'}>{d.lowStock}</span>]
         ].map(([l, v]) => (
-          <div key={l} className="bg-white rounded-2xl border border-espresso-200 px-4 py-3">
+          <div key={l} className="admin-stat-card bg-white rounded-2xl border border-espresso-200 px-4 py-3">
             <div className="text-lg font-extrabold">{v}</div>
             <div className="text-[11px] font-semibold text-espresso-500">{l}</div>
           </div>
@@ -196,7 +196,7 @@ export default function Overview({ tick }) {
 
 function Kpi({ label, value, icon: Icon, cls, sub }) {
   return (
-    <div className="bg-white rounded-3xl border border-espresso-200 p-5 space-y-3">
+    <div className="admin-kpi-card bg-white rounded-3xl border border-espresso-200 p-5 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-espresso-600">{label}</span>
         <span className={cx('w-9 h-9 rounded-xl flex items-center justify-center', cls)}><Icon className="w-4 h-4" /></span>

@@ -39,8 +39,8 @@ export default function MenuSection({ tick }) {
       </PageHead>
       <div className="bg-white rounded-3xl border border-espresso-200 divide-y divide-espresso-100">
         {menu.map(p => (
-          <div key={p.id} className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4">
-            <ProductImage product={p} className="w-16 h-16 rounded-2xl shrink-0" />
+          <div key={p.id} className="admin-menu-row flex flex-wrap sm:flex-nowrap items-center gap-4 p-4">
+            <ProductImage product={p} className="staff-product-image w-16 h-16 rounded-2xl shrink-0" />
             <div className="flex-1 min-w-[180px]">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-extrabold">{p.name}</span>

@@ -60,7 +60,7 @@ Tip: open the customer and the barista in two browser windows to watch orders ar
 ## How payment works
 
 1. At checkout the server re-prices the bag from the database (client prices are ignored), validates the promo code and points, and creates a **pending** order.
-2. It returns an order-specific EMVCo/KHQR payload with the amount, bill number, and CRC16. When `BAKONG_KHQR_TEMPLATE_BASE64` is configured, the server uses the merchant account data from that static KHQR template; otherwise it uses `BAKONG_MERCHANT_ID`. The page shows the QR for 3 minutes, and its MD5 identifies the transaction.
+2. It returns an order-specific EMVCo/KHQR payload with the amount, bill number, and CRC16. When `BAKONG_KHQR_TEMPLATE_BASE64` is configured, the server uses the merchant account data from that static KHQR template; otherwise it uses `BAKONG_MERCHANT_ID`. Set `BAKONG_KHQR_STATIC=true` to display the uploaded static QR exactly unchanged. The default dynamic mode updates amount and bill details and uses the MD5 to identify the transaction.
 3. The order is marked **paid** by one of:
    - `POST /api/payments/khqr/webhook` with header `x-webhook-secret: $BAKONG_WEBHOOK_SECRET` and body `{ "md5": "…" }` (for a payment gateway),
    - the pay screen's polling, which asks the Bakong Open API (`check_transaction_by_md5`) when `BAKONG_API_TOKEN` is set,

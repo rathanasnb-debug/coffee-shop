@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import crypto from 'crypto';
-import { prisma, DEMO_MODE, BAKONG_ACCOUNT_ID, BAKONG_KHQR_TEMPLATE, MERCHANT_NAME, BAKONG_WEBHOOK_SECRET } from '../lib/config.js';
+import { prisma, DEMO_MODE, BAKONG_ACCOUNT_ID, BAKONG_KHQR_TEMPLATE, BAKONG_KHQR_STATIC, MERCHANT_NAME, BAKONG_WEBHOOK_SECRET } from '../lib/config.js';
 import { h, str, fail, startOfDay } from '../lib/http.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
 import { realtime } from '../lib/realtime.js';
@@ -113,7 +113,7 @@ ordersRouter.post('/checkout', authenticateToken, requireRole('customer'), h(asy
 
   const code = await uniqueOrderCode();
   const expiresAt = new Date(Date.now() + KHQR_TTL_MS);
-  const khqr = buildKhqr({ accountId: BAKONG_ACCOUNT_ID, merchantName: MERCHANT_NAME, amount: q.total, billNumber: code, expiresAt, template: BAKONG_KHQR_TEMPLATE });
+  const khqr = buildKhqr({ accountId: BAKONG_ACCOUNT_ID, merchantName: MERCHANT_NAME, amount: q.total, billNumber: code, expiresAt, template: BAKONG_KHQR_TEMPLATE, staticTemplate: BAKONG_KHQR_STATIC });
 
   const order = await prisma.order.create({
     data: {

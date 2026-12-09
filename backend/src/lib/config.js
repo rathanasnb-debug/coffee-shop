@@ -18,6 +18,7 @@ export const BAKONG_ACCOUNT_ID = process.env.BAKONG_MERCHANT_ID || 'roast_co@win
 export const BAKONG_KHQR_TEMPLATE = process.env.BAKONG_KHQR_TEMPLATE_BASE64
   ? Buffer.from(process.env.BAKONG_KHQR_TEMPLATE_BASE64, 'base64').toString('utf8')
   : '';
+export const BAKONG_KHQR_STATIC = (process.env.BAKONG_KHQR_STATIC ?? 'false') === 'true';
 export const MERCHANT_NAME = process.env.MERCHANT_NAME || 'Coffee Shop';
 export const BAKONG_WEBHOOK_SECRET = process.env.BAKONG_WEBHOOK_SECRET || '';
 

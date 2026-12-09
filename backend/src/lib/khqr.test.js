@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { test } from 'node:test';
 import { buildKhqr, crc16 } from './khqr.js';
 
@@ -52,6 +53,21 @@ test('builds a dynamic order QR from the merchant template', () => {
   assert.equal(references.get('01'), 'RC-1234');
   assert.equal(qrString.slice(-4), crc16(qrString.slice(0, -4)));
   assert.equal(md5.length, 32);
+});
+
+test('returns the configured merchant template unchanged in static mode', () => {
+  const template = staticTemplate();
+  const billNumber = 'RC-1234';
+  const { qrString, md5 } = buildKhqr({
+    template,
+    amount: 13.5,
+    billNumber,
+    expiresAt: new Date(1700000000000),
+    staticTemplate: true
+  });
+
+  assert.equal(qrString, template);
+  assert.equal(md5, crypto.createHash('md5').update(template + billNumber).digest('hex'));
 });
 
 test('formats KHR order amounts as whole riel', () => {

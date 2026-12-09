@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/config.js';
 import { h, str, fail } from '../lib/http.js';
 import { authenticateToken, signToken, publicUser } from '../middleware/auth.js';
+import { realtime } from '../lib/realtime.js';
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.post('/register', h(async (req, res) => {
   const user = await prisma.user.create({
     data: { name, emailOrPhone, passwordHash: await bcrypt.hash(password, 10), role: 'customer', points: 50 }
   });
+  realtime.toAdmins('NEW_USER', publicUser(user));
   res.status(201).json({ token: signToken(user), user: publicUser(user) });
 }));
 

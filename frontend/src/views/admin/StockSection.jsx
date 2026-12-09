@@ -67,7 +67,7 @@ export default function StockSection({ tick }) {
           const low = i.qty <= i.threshold;
           const pct = Math.min(100, (i.qty / Math.max(i.threshold * 3, 0.001)) * 100);
           return (
-            <div key={i.id} className={cx('bg-white rounded-3xl border p-5 space-y-3', low ? 'border-rose-300' : 'border-espresso-200')}>
+            <div key={i.id} className={cx('admin-card bg-white rounded-3xl border p-5 space-y-3', low ? 'border-rose-300' : 'border-espresso-200')}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-sm font-extrabold">{i.name}</div>
